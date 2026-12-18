@@ -52,3 +52,42 @@ export async function walk(p, pause = 120) {
 
 /** Kills the run if it hangs. */
 export const deadline = (s) => setTimeout(() => { console.error(`Stopped after ${s}s`); process.exit(1); }, s * 1000).unref();
+
+/** Records errors, failed requests and requests to other origins while a page runs. */
+export function watch(p, allowed = []) {
+  const w = { errors: [], failed: [], outside: new Set() };
+  p.on("pageerror", (e) => w.errors.push("page error: " + e.message));
+  p.on("console", (m) => m.type() === "error" && w.errors.push("console error: " + m.text().slice(0, 240)));
+  p.on("request", (r) => { const u = r.url(); if (allowed.length && !/^(data|blob|about):/.test(u) && !allowed.some((o) => u.startsWith(o))) w.outside.add(u); });
+  p.on("requestfailed", (r) => w.failed.push(`${r.failure()?.errorText} ${r.url()}`));
+  p.on("response", (r) => r.status() >= 400 && w.failed.push(`${r.status()} ${r.url()}`));
+  return w;
+}
+
+let axeSource;
+/** Inspects the current page: overflow, duplicate ids, metadata, small touch targets, axe violations. */
+export async function inspect(p, phone) {
+  const r = await p.evaluate(({ phone }) => {
+    const W = innerWidth, wide = [];
+    for (const e of document.body.querySelectorAll("*")) {
+      const b = e.getBoundingClientRect();
+      if (b.width && b.right > W + 1 && getComputedStyle(e).position !== "fixed") {
+        let clipped = false; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== "visible") { clipped = true; break; }
+        if (!clipped) wide.push(`${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.classList.length ? "." + [...e.classList].join(".") : ""} (${Math.round(b.right - W)}px)`);
+      }
+    }
+    const ids = {}; document.querySelectorAll("[id]").forEach((e) => (ids[e.id] = (ids[e.id] || 0) + 1));
+    const meta = (q) => document.querySelector(q)?.getAttribute("content");
+    const small = phone ? [...document.querySelectorAll("a[href], button, input, select, textarea, [role=button], [tabindex]:not([tabindex='-1'])")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height && (b.width < 24 || b.height < 24) && getComputedStyle(e).visibility !== "hidden"; }).map((e) => { const b = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()} "${(e.textContent || e.getAttribute("aria-label") || "").trim().slice(0, 30)}" ${Math.round(b.width)}x${Math.round(b.height)}`; }) : [];
+    return {
+      overflow: document.documentElement.scrollWidth - W, wide: wide.slice(0, 6),
+      dupIds: Object.entries(ids).filter(([, n]) => n > 1).map(([id, n]) => `${id} x${n}`),
+      missing: [!document.title && "title", !document.documentElement.lang && "html lang", !meta('meta[name="description"]') && "meta description", !meta('meta[name="viewport"]') && "meta viewport", !meta('meta[property="og:image"]') && "og:image", !document.querySelector("h1") && "h1", document.querySelectorAll("h1").length > 1 && "more than one h1"].filter(Boolean),
+      small: small.slice(0, 8), html: Object.keys(document.documentElement.dataset).join(" "),
+    };
+  }, { phone });
+  axeSource ??= (await import("node:fs")).readFileSync((await import("node:module")).createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+  await p.evaluate(axeSource);
+  r.axe = (await p.evaluate(() => axe.run(document, { resultTypes: ["violations"] }))).violations.map((x) => `${x.id} [${x.impact}] ${x.nodes.length}x: ${x.help} e.g. ${x.nodes[0]?.target.join(" ")}`);
+  return r;
+}

@@ -16,6 +16,15 @@ npm install --prefix "<skill dir>/scripts"
 - **Measuring** (`perf.mjs`): always a production build (`next build && next start`, `vite build && vite preview`, `astro build && astro preview`, `nuxt build && nuxt preview`, any static server for plain HTML).
 - Before starting a server, check the port is free. Stop servers you started when done, and only those.
 
+## task.mjs: task tests and gates
+```bash
+node task.mjs http://localhost:3000 flowmo/tests/T02-hero.test.mjs   # one task
+node task.mjs localhost:3000 flowmo/tests                            # the whole suite, in name order
+node task.mjs localhost:3000 flowmo/tests --sizes default            # every screen class
+node task.mjs localhost:3000 flowmo/tests --reduced                  # reduced motion
+```
+Runs each test file's assertions at each of its sizes, then the gates (page and console errors, failed requests, horizontal overflow, duplicate ids, axe violations). Prints PASS or FAIL per size with every failure, saves screenshots to `./flowmo-out/tasks`, and exits 1 when anything fails. How to write tests: `tasks.md` and `assets/example.test.mjs`.
+
 ## shoot.mjs: screenshots
 ```bash
 node shoot.mjs http://localhost:3000                 # every screen class, stepping down the page
@@ -53,6 +62,7 @@ Numbers vary run to run by 10 to 20 percent. Run twice when a change is small, a
 For drags, holds, sliders, dialogs, menus and forms, write a short Playwright script for the case at hand: perform the action with `page.mouse`, `page.keyboard` or `locator.click()`, screenshot before and after, and assert the visible state. Use real input (mouse and keyboard events), not property setters, so the page's own handlers run. Keep each script under a minute.
 
 ## Before handing over
+- The whole task suite is green on a production build, and every task in `TASKS.md` is `done` or explained.
 - Contact sheets looked at for every screen class, plus reduced-motion and no-WebGL.
 - `check.mjs` passes at every size.
 - `perf.mjs` within budget on a production build, or the gaps explained.
