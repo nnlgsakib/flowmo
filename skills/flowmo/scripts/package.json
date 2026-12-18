@@ -1,0 +1,10 @@
+{
+  "name": "flowmo-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Screenshot, check and performance scripts used by the flowmo skill",
+  "dependencies": {
+    "axe-core": "^4.10.0",
+    "playwright-core": "^1.50.0"
+  }
+}

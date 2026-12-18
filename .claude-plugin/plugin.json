@@ -1,0 +1,10 @@
+{
+  "name": "flowmo",
+  "version": "0.1.0",
+  "description": "Design, build and redesign impressive, fast, accessible websites in any web stack (Next.js, React, Vue, Svelte, Astro, plain HTML): art direction, scroll and motion, WebGL scenes, per-screen layouts, and a screenshot-and-measure loop that proves the result.",
+  "author": { "name": "nnlgsakib", "url": "https://github.com/nnlgsakib" },
+  "homepage": "https://github.com/nnlgsakib/flowmo",
+  "repository": "https://github.com/nnlgsakib/flowmo",
+  "license": "MIT",
+  "keywords": ["web-design", "frontend", "art-direction", "three.js", "webgl", "gsap", "scroll", "animation", "nextjs", "react", "vue", "svelte", "astro", "accessibility", "performance"]
+}

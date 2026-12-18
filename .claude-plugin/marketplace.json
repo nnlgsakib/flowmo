@@ -1,0 +1,17 @@
+{
+  "name": "flowmo",
+  "owner": {
+    "name": "nnlgsakib",
+    "url": "https://github.com/nnlgsakib"
+  },
+  "plugins": [
+    {
+      "name": "flowmo",
+      "source": "./",
+      "description": "Design, build and redesign impressive, fast, accessible websites in any web stack, with a screenshot-and-measure loop that proves the result."
+    }
+  ],
+  "metadata": {
+    "description": "flowmo: design, build and redesign impressive, fast, accessible websites in any web stack."
+  }
+}

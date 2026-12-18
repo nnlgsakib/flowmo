@@ -1,0 +1,59 @@
+# Verify
+
+Look at the page and measure it. Visual work is not done until you have opened the screenshots; performance work is not done until you have numbers before and after.
+
+## Setup (once per machine)
+The scripts need Node 18+ and Chrome, Edge or Playwright's Chromium. Install their two dependencies next to them:
+
+```bash
+npm install --prefix "<skill dir>/scripts"
+```
+
+`<skill dir>` is the base directory printed when the flowmo skill loads. If no browser is found: `npx playwright install chromium`. Set `FLOWMO_CHANNEL=msedge` (or `chrome`) to force one.
+
+## Servers
+- **Looking** (`shoot.mjs`, `check.mjs`): the dev server is fine.
+- **Measuring** (`perf.mjs`): always a production build (`next build && next start`, `vite build && vite preview`, `astro build && astro preview`, `nuxt build && nuxt preview`, any static server for plain HTML).
+- Before starting a server, check the port is free. Stop servers you started when done, and only those.
+
+## shoot.mjs: screenshots
+```bash
+node shoot.mjs http://localhost:3000                 # every screen class, stepping down the page
+node shoot.mjs localhost:3000 --sizes quick          # phone and laptop only
+node shoot.mjs localhost:3000 --at "#hero,#pricing"  # centre specific sections
+node shoot.mjs localhost:3000 --reduced              # reduced-motion version
+node shoot.mjs localhost:3000 --no-webgl             # flat fallback
+```
+Writes PNGs and one contact sheet per size to `./flowmo-out/shots` (change with `--out`). Open every contact sheet with the Read tool. Then open single shots where something looks wrong.
+
+What to look for: overlapping or clipped text, text over busy imagery, an element that looks unfinished while loading, hard edges or seams in 3D, empty gaps, crowded areas, inconsistent spacing between sections, anything that differs from the plan, anything that looks generic (see `direction.md`).
+
+## check.mjs: correctness
+```bash
+node check.mjs localhost:3000                       # phone and laptop
+node check.mjs localhost:3000 --sizes default       # all screen classes
+node check.mjs localhost:3000 --no-webgl --reduced  # fallbacks
+node check.mjs localhost:3000 --allow https://cdn.example.com
+```
+Reports, per size: page and console errors, failed requests, requests to other origins, axe accessibility violations, horizontal overflow and the elements causing it, duplicate ids, missing metadata (title, lang, description, viewport, og:image, h1), and touch targets under 24 px on phones. Exit code 1 when anything is found. Goal: "All checks passed."
+
+## perf.mjs: speed
+```bash
+node perf.mjs localhost:3000
+node perf.mjs localhost:3000 --profile              # what blocks the main thread during load
+node perf.mjs localhost:3000 --frames 2560x1440@2   # frame cost on a large, sharp screen
+```
+Reports FCP, LCP (and which element), CLS, TBT, longest task and transferred bytes by type, for desktop and for a phone with a 4x slower CPU on slow 4G, then JavaScript time per frame and slow frames while scrolling. Compare with the budgets in `performance.md`.
+
+`--profile` lists the functions with the most self time, with `file:line:column` in the built chunk. To see what one is, read that position in the file under the build folder (for example `.next/static/chunks/`), or match the function's code to your source.
+
+Numbers vary run to run by 10 to 20 percent. Run twice when a change is small, and compare like with like.
+
+## Interactions
+For drags, holds, sliders, dialogs, menus and forms, write a short Playwright script for the case at hand: perform the action with `page.mouse`, `page.keyboard` or `locator.click()`, screenshot before and after, and assert the visible state. Use real input (mouse and keyboard events), not property setters, so the page's own handlers run. Keep each script under a minute.
+
+## Before handing over
+- Contact sheets looked at for every screen class, plus reduced-motion and no-WebGL.
+- `check.mjs` passes at every size.
+- `perf.mjs` within budget on a production build, or the gaps explained.
+- Keyboard pass: Tab through the page, open and close every overlay, use every control.
