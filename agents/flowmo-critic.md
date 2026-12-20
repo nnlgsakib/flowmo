@@ -27,6 +27,7 @@ A ranked list, most damaging first. For each problem:
 - **Where**: screen size and section (and screenshot file name).
 - **What**: the problem in one sentence, specific enough to find without the image.
 - **Fix**: the concrete change (a value, a layout move, a removal).
+- **For**: who should fix it: colorist, typographer, layout, copywriter, shader, motion, speed, access, or "direct" for a one-line change.
 
 Then at most three lines on what works and must be kept, so the builder does not break it while fixing the rest.
 

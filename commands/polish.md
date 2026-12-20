@@ -1,6 +1,6 @@
 ---
 description: Final polish and optimization pass before launch, without changing the design
-argument-hint: "[URL or project folder]"
+argument-hint: "[lite|balanced|full] [URL or project folder]"
 ---
 
 Use the flowmo skill for a pre-launch pass on: $ARGUMENTS

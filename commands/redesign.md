@@ -1,6 +1,6 @@
 ---
 description: Redesign an existing website or section with flowmo
-argument-hint: "[URL or folder of the current site, what to change, what to keep]"
+argument-hint: "[lite|balanced|full] [URL or folder of the current site, what to change, what to keep]"
 ---
 
 Use the flowmo skill in **Redesign** mode for this request:

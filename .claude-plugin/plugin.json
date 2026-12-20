@@ -1,7 +1,7 @@
 {
   "name": "flowmo",
-  "version": "0.2.0",
-  "description": "Design, build and redesign impressive, fast, accessible websites in any web stack (Next.js, React, Vue, Svelte, Astro, plain HTML), test-first in small tasks: each task gets a failing test, is built, corrected until green at every screen size, looked at, and confirmed against the whole suite.",
+  "version": "0.3.0",
+  "description": "Design, build and redesign impressive, fast, accessible websites in any web stack (Next.js, React, Vue, Svelte, Astro, plain HTML), test-first in small tasks: each task gets a failing test, is built, corrected until green at every screen size, looked at, and confirmed against the whole suite. Nine specialist agents (colour, type, shaders, layout, motion, copy, speed, accessibility, critique) are called automatically.",
   "author": {
     "name": "nnlgsakib",
     "url": "https://github.com/nnlgsakib"
@@ -15,6 +15,9 @@
     "art-direction",
     "three.js",
     "webgl",
+    "shaders",
+    "color-palette",
+    "typography",
     "gsap",
     "scroll",
     "animation",
@@ -28,5 +31,18 @@
     "tdd",
     "testing",
     "playwright"
-  ]
+  ],
+  "userConfig": {
+    "mode": {
+      "type": "string",
+      "title": "Usage mode",
+      "description": "How much Claude usage flowmo may take. lite: no specialist agents, at most 2 rounds per task. balanced: specialists for the main decisions, at most 3 rounds. full: the whole team, as many rounds as needed. One job can use another mode: /flowmo full ...",
+      "options": [
+        "lite",
+        "balanced",
+        "full"
+      ],
+      "default": "full"
+    }
+  }
 }

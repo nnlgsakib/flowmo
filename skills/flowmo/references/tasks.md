@@ -78,7 +78,7 @@ If the same failure survives three honest attempts, stop and re-read the task: t
 ## 5. Look
 Green is necessary, not sufficient. Open the screenshots the runner saved (`flowmo-out/tasks/`) and, for visual tasks, run `shoot.mjs` for the full set of screen classes. Compare with the plan. Anything wrong becomes a new assertion if a script can decide it, or a note under "Look" if only an eye can.
 
-For large visual tasks, ask the `flowmo-critic` agent for a review of the screenshots.
+For each major section, ask the `flowmo-critic` agent for a review of the screenshots, and send each accepted problem to the specialist it names.
 
 ## 6. Confirm
 Run the whole suite, so earlier tasks still pass:

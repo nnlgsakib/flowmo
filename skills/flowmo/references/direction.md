@@ -17,7 +17,7 @@ A good idea:
 - can be done well in the time available. A modest idea executed perfectly beats an ambitious one half-done.
 
 ## 2. Token plan
-Write it down before code:
+Write it down before code. `flowmo-colorist`, `flowmo-typographer` and `flowmo-layout` work out the values and prove them; this is what the plan must hold:
 
 - **Colour**: 4 to 6 named values with roles (ground, surface, text, muted text, accent, one alert colour if the content has warnings). Take them from the brand if one exists. Use OKLCH in CSS so tints and states stay even (`oklch(0.72 0.15 160)`, `color-mix()`, relative colours).
 - **Type**: one or two families. If two, make them clearly different in role. Pick for the subject, not by habit. Set a scale (for example a 1.25 or 1.333 ratio) with `clamp()` for fluid sizes, line length under ~75 characters, `text-wrap: balance` for headings and `pretty` for paragraphs. Variable fonts allow motion in weight or width, used sparingly.

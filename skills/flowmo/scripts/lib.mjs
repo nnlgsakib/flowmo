@@ -1,4 +1,5 @@
 // Shared helpers: argument parsing, browser launch, viewport sizes.
+import fs from "node:fs";
 import { chromium } from "playwright-core";
 
 export const SIZES = {
@@ -6,8 +7,8 @@ export const SIZES = {
   quick: ["390x844", "1440x900"],
 };
 
-/** Parses `<url> --flag value --switch` into { url, flags }. */
-export function args(usage) {
+/** Parses `<url> --flag value --switch` into { url, flags }. With file = true the first argument is a file path. */
+export function args(usage, file = false) {
   const a = process.argv.slice(2), flags = {};
   let url;
   for (let i = 0; i < a.length; i++) {
@@ -15,7 +16,7 @@ export function args(usage) {
     else url ??= a[i];
   }
   if (!url || flags.help) { console.log(usage); process.exit(url ? 0 : 2); }
-  if (!/^[a-z]+:\/\//i.test(url) && !url.startsWith("file:")) url = "http://" + url;
+  if (!file && !/^[a-z]+:\/\//i.test(url) && !url.startsWith("file:")) url = "http://" + url;
   return { url, flags };
 }
 
@@ -58,7 +59,7 @@ export function watch(p, allowed = []) {
   const w = { errors: [], failed: [], outside: new Set() };
   p.on("pageerror", (e) => w.errors.push("page error: " + e.message));
   p.on("console", (m) => m.type() === "error" && w.errors.push("console error: " + m.text().slice(0, 240)));
-  p.on("request", (r) => { const u = r.url(); if (allowed.length && !/^(data|blob|about):/.test(u) && !allowed.some((o) => u.startsWith(o))) w.outside.add(u); });
+  p.on("request", (r) => { const u = r.url(); if (allowed.length && !/^(data|blob|about|file):/.test(u) && !allowed.some((o) => u.startsWith(o))) w.outside.add(u); });
   p.on("requestfailed", (r) => w.failed.push(`${r.failure()?.errorText} ${r.url()}`));
   p.on("response", (r) => r.status() >= 400 && w.failed.push(`${r.status()} ${r.url()}`));
   return w;
@@ -86,8 +87,14 @@ export async function inspect(p, phone) {
       small: small.slice(0, 8), html: Object.keys(document.documentElement.dataset).join(" "),
     };
   }, { phone });
-  axeSource ??= (await import("node:fs")).readFileSync((await import("node:module")).createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+  axeSource ??= fs.readFileSync((await import("node:module")).createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
   await p.evaluate(axeSource);
   r.axe = (await p.evaluate(() => axe.run(document, { resultTypes: ["violations"] }))).violations.map((x) => `${x.id} [${x.impact}] ${x.nodes.length}x: ${x.help} e.g. ${x.nodes[0]?.target.join(" ")}`);
   return r;
 }
+
+/** Reads a JSON input file, or stops with a clear message. */
+export function json(file) {
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { console.error(`Cannot read ${file}: ${e.message}`); process.exit(2); }
+}
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

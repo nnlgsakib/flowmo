@@ -58,6 +58,24 @@ Reports FCP, LCP (and which element), CLS, TBT, longest task and transferred byt
 
 Numbers vary run to run by 10 to 20 percent. Run twice when a change is small, and compare like with like.
 
+## palette.mjs: colours
+```bash
+node palette.mjs flowmo-out/palette/main.json
+```
+Takes named colours, the text-on-background pairs and the colours that must never be confused. Prints hex, OKLCH and WCAG contrast with the nearest passing colour for each failure, checks the pairs for three kinds of colour blindness, notices colours outside sRGB, and draws a sheet. Exit code 1 when a check fails. Input format: run it without arguments.
+
+## type.mjs: fonts
+```bash
+node type.mjs flowmo-out/type/type.json
+```
+Sets your real words in each option (Fontsource ids or local font files) on a desktop and a phone sheet. Prints licence, size, axes, characters the font lacks, and a metric-matched fallback for `@font-face`. Downloads candidates from Fontsource to `<out>/fonts`; only font names leave the machine. Exit code 1 when characters are missing.
+
+## shader.mjs: fragment shaders
+```bash
+node shader.mjs src/gl/glass.frag --times 0,1.5,4 --set "uTint=0.05,0.6,0.4" --ground "#f5f7f2" --edges
+```
+Compiles the shader in a real browser, reports errors by line, draws stills, checks premultiplied alpha and cut-off edges, and measures GPU time per frame at 1440x900 and 4K, with the GPU's name. A strong desktop card is many times faster than a phone, so read the numbers with that in mind.
+
 ## Interactions
 For drags, holds, sliders, dialogs, menus and forms, write a short Playwright script for the case at hand: perform the action with `page.mouse`, `page.keyboard` or `locator.click()`, screenshot before and after, and assert the visible state. Use real input (mouse and keyboard events), not property setters, so the page's own handlers run. Keep each script under a minute.
 

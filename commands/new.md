@@ -1,6 +1,6 @@
 ---
 description: Design and build a new website or landing page with flowmo
-argument-hint: "[what the site is for, stack, links to brand assets or an existing site]"
+argument-hint: "[lite|balanced|full] [what the site is for, stack, links to brand assets or an existing site]"
 ---
 
 Use the flowmo skill in **New site** mode for this request:

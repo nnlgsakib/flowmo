@@ -1,6 +1,6 @@
 ---
 description: Add one task and take it through flowmo's test-first loop to done
-argument-hint: "[what to build or fix, and how we will know it works]"
+argument-hint: "[lite|balanced|full] [what to build or fix, and how we will know it works]"
 ---
 
 Use the flowmo skill's task loop (references/tasks.md) for: $ARGUMENTS
